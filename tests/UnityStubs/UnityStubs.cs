@@ -122,7 +122,11 @@ public static class Application
     public static SystemLanguage systemLanguage = SystemLanguage.English;
     public static string dataPath = string.Empty;
 }
-public static class PlayerPrefs { public static string GetString(string key) => string.Empty; }
+public static class PlayerPrefs
+{
+    public static readonly Dictionary<string, string> Values = new();
+    public static string GetString(string key) => Values.GetValueOrDefault(key, string.Empty);
+}
 
 public enum KeyCode
 {

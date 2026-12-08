@@ -108,6 +108,7 @@ internal sealed class UeiPanel
     private readonly GridLayoutGroup _grid;
     private readonly RectTransform _gridContent;
     private readonly List<EntryCell> _gridCells = new(PageSize);
+    private readonly List<(GameObject Target, string TitleKey, string DescriptionKey)> _localizedTooltips = new();
     private readonly UeiCatalogView _catalogView = new();
     private readonly TMP_InputField _searchInput;
     private GameObject _reviveButton = null!;
@@ -132,6 +133,7 @@ internal sealed class UeiPanel
     private int _lastScreenWidth = -1;
     private int _lastScreenHeight = -1;
     private string _lastPanelPosition = string.Empty;
+    private string _lastLanguageMode = string.Empty;
     private float _lastPanelScale = -1f;
     private float _lastCanvasScale = -1f;
     private int _page;
@@ -540,6 +542,14 @@ internal sealed class UeiPanel
 
     private void BeginShow()
     {
+        if (_lastLanguageMode != UeiI18n.ResolvedLanguageMode)
+        {
+            UpdateStaticLanguageText();
+            if (_settingsOpen) RefreshSettings();
+            _statusMessage = string.Empty;
+            _dirty = _detailDirty = true;
+            _loadingShown = false;
+        }
         _wantsVisible = true;
         if (!_root.activeSelf)
         {
@@ -718,7 +728,7 @@ internal sealed class UeiPanel
         closeLayout.preferredWidth = DetailActionButtonSize;
         closeLayout.minWidth = DetailActionButtonSize;
         close.onClick.AddListener(CloseDetail);
-        BindTooltip(close.gameObject, UeiI18n.T("button.closeDetail"), UeiI18n.T("button.closeDetail.desc"));
+        BindLocalizedTooltip(close.gameObject, "button.closeDetail", "button.closeDetail.desc");
 
         _detailTitleText = AddText(header.transform, "Title", string.Empty, 10f, TextColor, TextAlignmentOptions.Center);
         LayoutElement titleLayout = _detailTitleText.GetOrAddLayoutElement();
@@ -765,7 +775,7 @@ internal sealed class UeiPanel
         closeLayout.preferredWidth = DetailActionButtonSize;
         closeLayout.minWidth = DetailActionButtonSize;
         close.onClick.AddListener(CloseSettings);
-        BindTooltip(close.gameObject, UeiI18n.T("button.closeDetail"), UeiI18n.T("button.closeDetail.desc"));
+        BindLocalizedTooltip(close.gameObject, "button.closeDetail", "button.closeDetail.desc");
     }
 
     private RectTransform BuildGrid(Transform parent, out GridLayoutGroup grid)
@@ -826,7 +836,7 @@ internal sealed class UeiPanel
         _settingsButtonText = settings.GetComponentInChildren<TextMeshProUGUI>();
         AddGearIcon(settings.transform);
         settings.onClick.AddListener(OpenSettings);
-        BindTooltip(settings.gameObject, UeiI18n.T("button.settings"), UeiI18n.T("button.settings.desc"));
+        BindLocalizedTooltip(settings.gameObject, "button.settings", "button.settings.desc");
 
         Button revive = AddButton(bar.transform, "Revive", string.Empty, SearchTextSize, SearchInputHeight, ReviveButtonWidth);
         LayoutElement reviveLayout = revive.GetComponent<LayoutElement>();
@@ -834,7 +844,7 @@ internal sealed class UeiPanel
         reviveLayout.minWidth = ReviveButtonWidth;
         AddReviveIcon(revive.transform);
         revive.onClick.AddListener(HandleCheatRevive);
-        BindTooltip(revive.gameObject, UeiI18n.T("button.revive"), UeiI18n.T("button.revive.desc"));
+        BindLocalizedTooltip(revive.gameObject, "button.revive", "button.revive.desc");
         _reviveButton = revive.gameObject;
         _reviveButton.SetActive(false);
 
@@ -1212,18 +1222,8 @@ internal sealed class UeiPanel
 
     private static string CurrentLanguageLabel()
     {
-        string mode = SafeConfigString(() => UeiPlugin.LanguageMode.Value, "auto").Trim().ToLowerInvariant();
-        if (mode == "zh" || mode == "cn" || mode == "chinese")
-        {
-            return UeiI18n.T("settings.language.zh");
-        }
-
-        if (mode == "en" || mode == "eng" || mode == "english")
-        {
-            return UeiI18n.T("settings.language.en");
-        }
-
-        return UeiI18n.T("settings.language.auto");
+        string mode = UeiI18n.NormalizeLanguageMode(SafeConfigString(() => UeiPlugin.LanguageMode.Value, "auto"));
+        return UeiI18n.T("settings.language." + mode);
     }
 
     private static string CurrentPositionMode()
@@ -1583,21 +1583,10 @@ internal sealed class UeiPanel
 
     private void CycleLanguageMode()
     {
-        string mode = SafeConfigString(() => UeiPlugin.LanguageMode.Value, "auto").Trim().ToLowerInvariant();
-        string next = mode switch
-        {
-            "auto" => "zh",
-            "zh" => "en",
-            "cn" => "en",
-            "chinese" => "en",
-            "en" => "auto",
-            "eng" => "auto",
-            "english" => "auto",
-            _ => "auto",
-        };
-
-        UeiPlugin.SetLanguageMode(next);
+        string mode = SafeConfigString(() => UeiPlugin.LanguageMode.Value, "auto");
+        UeiPlugin.SetLanguageMode(UeiI18n.NextLanguageMode(mode));
         UeiCatalog.ForceRebuild();
+        _statusMessage = string.Empty;
         UpdateStaticLanguageText();
         _catalogRevision = -1;
         _dirty = true;
@@ -1608,6 +1597,13 @@ internal sealed class UeiPanel
 
     private void UpdateStaticLanguageText()
     {
+        _lastLanguageMode = UeiI18n.ResolvedLanguageMode;
+        foreach (var tooltip in _localizedTooltips)
+        {
+            if (tooltip.Target != null)
+                BindTooltip(tooltip.Target, UeiI18n.T(tooltip.TitleKey), UeiI18n.T(tooltip.DescriptionKey));
+        }
+
         if (_settingsButtonText != null)
         {
             _settingsButtonText.text = string.Empty;
@@ -3349,6 +3345,12 @@ internal sealed class UeiPanel
         string tipDesc = BuildTooltipDescription(entry);
 
         BindTooltip(target, tipName, tipDesc);
+    }
+
+    private void BindLocalizedTooltip(GameObject target, string titleKey, string descriptionKey)
+    {
+        _localizedTooltips.Add((target, titleKey, descriptionKey));
+        BindTooltip(target, UeiI18n.T(titleKey), UeiI18n.T(descriptionKey));
     }
 
     private static void BindTooltip(GameObject target, string tipName, string tipDesc)

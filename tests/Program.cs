@@ -20,6 +20,7 @@ internal static class Program
             MissingMods();
             LateLoadedMods();
             PermissionsAndRoutes();
+            I18nTests.Run(Check);
             AcquisitionTests.Run(Check);
             NativeAcquisitionTests.Run(Check);
             AcquisitionSupplementTests.Run(Check);

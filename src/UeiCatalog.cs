@@ -24,6 +24,7 @@ internal static class UeiCatalog
     private static int _madeRecipeCount = -1;
     private static int _specialKnownCount = -1;
     private static string _localeName = string.Empty;
+    private static string _uiLanguageMode = string.Empty;
     private static int _revision;
     private static int _acquisitionRevision;
     private static int _nativeAcquisitionRevision = -1;
@@ -64,12 +65,14 @@ internal static class UeiCatalog
         int recipeCount = Recipes.recipes.Count;
         int playerInt = PlayerCamera.main.body.skills.INT;
         string localeName = SafeString(() => Locale.currentLangName, string.Empty);
+        string uiLanguageMode = UeiI18n.ResolvedLanguageMode;
         bool countsUnchanged = itemCount == _itemCount
             && UeiNativeAcquisition.RegistryRevision == _registryRevision
             && liquidCount == _liquidCount
             && recipeCount == _recipeCount
             && playerInt == _playerInt
             && string.Equals(localeName, _localeName, StringComparison.Ordinal)
+            && string.Equals(uiLanguageMode, _uiLanguageMode, StringComparison.Ordinal)
             && EntriesBacking.Count > 0;
         if (countsUnchanged && Time.unscaledTime - _lastRecipeFlagCheck < 1f)
         {
@@ -205,6 +208,7 @@ internal static class UeiCatalog
         _madeRecipeCount = madeRecipeCount;
         _specialKnownCount = specialKnownCount;
         _localeName = localeName;
+        _uiLanguageMode = UeiI18n.ResolvedLanguageMode;
         _registryRevision = UeiNativeAcquisition.RegistryRevision;
         _revision++;
         UeiPlugin.LogInfo($"UEI catalog built: {EntriesBacking.Count} entries, {Recipes.recipes.Count} recipes.");

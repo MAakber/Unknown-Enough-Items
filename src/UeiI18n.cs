@@ -4,6 +4,8 @@ using UnityEngine;
 
 internal static class UeiI18n
 {
+    private enum UiLanguage { English, SimplifiedChinese, TraditionalChinese }
+
     private static readonly Dictionary<string, string> En = new(StringComparer.OrdinalIgnoreCase)
     {
         ["category.all"] = "All",
@@ -143,7 +145,8 @@ internal static class UeiI18n
         ["settings.title"] = "UEI Settings",
         ["settings.language"] = "Language",
         ["settings.language.auto"] = "Auto",
-        ["settings.language.zh"] = "Chinese",
+        ["settings.language.zh"] = "简体中文",
+        ["settings.language.zh-Hant"] = "繁體中文",
         ["settings.language.en"] = "English",
         ["settings.position"] = "Position",
         ["settings.position.left"] = "Left",
@@ -327,7 +330,8 @@ internal static class UeiI18n
         ["settings.title"] = "UEI 设置",
         ["settings.language"] = "语言",
         ["settings.language.auto"] = "自动",
-        ["settings.language.zh"] = "中文",
+        ["settings.language.zh"] = "简体中文",
+        ["settings.language.zh-Hant"] = "繁體中文",
         ["settings.language.en"] = "English",
         ["settings.position"] = "位置",
         ["settings.position.left"] = "左侧",
@@ -372,15 +376,194 @@ internal static class UeiI18n
         ["selection.entries"] = "{0} 项",
     };
 
+    private static readonly Dictionary<string, string> ZhHant = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["category.all"] = "全部",
+        ["category.favorites"] = "收藏",
+        ["category.liquid"] = "液體",
+        ["category.entity"] = "實體",
+        ["entity.traderVariant"] = "{0} {1}",
+        ["entity.noDescription"] = "暫無描述",
+        ["placement.started"] = "正在定位：{0}",
+        ["placement.hint"] = "{0}\n左鍵生成；右鍵 / Esc 取消",
+        ["placement.blocked"] = "{0}\n請將滑鼠移到遊戲場景中",
+        ["placement.noAppearance"] = "{0}\n暫無可預覽外觀；左鍵生成，右鍵 / Esc 取消",
+        ["placement.cancelled"] = "已取消生成",
+        ["placement.interrupted"] = "已取消生成：遊戲狀態或權限已改變",
+        ["category.other"] = "其他",
+        ["itemCategory.medical"] = "醫療用品",
+        ["itemCategory.drug"] = "藥物",
+        ["itemCategory.container"] = "容器",
+        ["itemCategory.food"] = "食物",
+        ["itemCategory.water"] = "飲料",
+        ["itemCategory.tool"] = "工具",
+        ["itemCategory.trash"] = "垃圾",
+        ["itemCategory.utility"] = "實用物品",
+        ["itemCategory.custom"] = "自訂",
+        ["itemCategory.unobtainable"] = "無法取得",
+        ["itemCategory.other"] = "其他",
+        ["recipeCategory.materials"] = "材料",
+        ["recipeCategory.tools"] = "工具",
+        ["recipeCategory.medicine"] = "藥物",
+        ["recipeCategory.utilities"] = "雜項",
+        ["recipeCategory.food"] = "食物",
+        ["quality.foliage"] = "纖維",
+        ["quality.nails"] = "鐵釘",
+        ["quality.water"] = "液體",
+        ["quality.hammering"] = "可捶打",
+        ["quality.cutting"] = "可切割",
+        ["quality.rippable"] = "可撕碎",
+        ["quality.disinfectant"] = "消毒",
+        ["quality.blood"] = "血液",
+        ["quality.opiate"] = "阿片",
+        ["quality.dressing"] = "敷料",
+        ["quality.produce"] = "農產品",
+        ["quality.meat"] = "肉類",
+        ["quality.firestarter"] = "火種",
+        ["quality.heatsource"] = "熱源",
+        ["quality.flammable"] = "易燃的",
+        ["quality.flour"] = "麵粉",
+        ["quality.fat"] = "脂肪",
+        ["quality.condiment"] = "調味料",
+        ["search.placeholder"] = "搜尋...",
+        ["loading.items"] = "等待物品資料...",
+        ["detail.source"] = "來源",
+        ["detail.uses"] = "用途",
+        ["detail.mode.source"] = "源",
+        ["detail.mode.uses"] = "用",
+        ["detail.acquisition"] = "取得途徑",
+        ["detail.noAcquisition"] = "暫無取得資訊",
+        ["acquisition.supplement"] = "描述補充：",
+        ["acquisition.loading"] = "正在尋找取得途徑，可能還會發現更多。",
+        ["acquisition.incomplete"] = "部分取得資訊讀取失敗，可能還有其他途徑。",
+        ["acquisition.trade"] = "交易：商人有時出售",
+        ["acquisition.weaponTrade"] = "交易：部分商人有時出售這類武器或彈藥",
+        ["acquisition.container"] = "取得 {0} 時內含的液體（預設 {1} mL，實際液量取決於生成時的狀態）",
+        ["acquisition.context"] = "{0}（{1} 內）",
+        ["acquisition.break"] = "破壞",
+        ["acquisition.defeat"] = "擊敗",
+        ["acquisition.condition"] = "耐久 {0}–{1}",
+        ["acquisition.conditionSingle"] = "耐久 {0}",
+        ["acquisition.conditionUnknown"] = "耐久未知",
+        ["acquisition.always"] = "{0}{1}：必定掉落 ×{2}（{3}）",
+        ["acquisition.fixed"] = "{0}{1}：有 {3} 次獨立掉落機會，每次機率為 {2}（{4}）",
+        ["acquisition.pool"] = "{0}{1}：有 {3} 的機率取得該物品（隨機掉落 {2} 次，{4}）",
+        ["acquisition.poolUnknown"] = "{0}{1}：可能隨機掉落（預計抽取 {2} 次，機率未知）",
+        ["acquisition.card.trader"] = "商人",
+        ["acquisition.card.independent"] = "獨立掉落",
+        ["acquisition.card.guaranteed"] = "必定掉落",
+        ["acquisition.card.randomPool"] = "隨機掉落",
+        ["acquisition.card.initialContents"] = "內含液體",
+        ["acquisition.card.trade"] = "交易",
+        ["acquisition.card.method"] = "{0} · {1}",
+        ["acquisition.card.randomStock"] = "商人有時出售",
+        ["acquisition.card.weaponStock"] = "部分商人有時出售這類武器或彈藥",
+        ["acquisition.card.amountVaries"] = "實際液量取決於生成時的狀態",
+        ["acquisition.card.guaranteedCount"] = "必定掉落 ×{0}",
+        ["acquisition.card.fixedRolls"] = "掉落機會 {0} 次 · 每次機率 {1}",
+        ["acquisition.card.poolRolls"] = "隨機掉落 {0} 次 · 取得機率 {1}",
+        ["acquisition.card.poolUnknown"] = "預計隨機掉落 {0} 次 · 機率未知",
+        ["acquisition.card.defaultAmount"] = "預設 {0} mL",
+        ["acquisition.card.mergedSources"] = "出現位置（掉落相同）：",
+        ["acquisition.card.standalone"] = "{0}（單獨出現）",
+        ["acquisition.card.containerIcon"] = "容器",
+        ["acquisition.card.entityIcon"] = "實體",
+        ["acquisition.card.buildingIcon"] = "來源",
+        ["acquisition.card.tradeIcon"] = "交易",
+        ["detail.supplement"] = "描述補充",
+        ["detail.craftingRecipes"] = "製作配方",
+        ["detail.empty"] = "無製作配方",
+        ["detail.emptyUses"] = "無用途配方",
+        ["detail.noIngredients"] = "無材料",
+        ["status.usedIn"] = "用途",
+        ["status.source"] = "來源",
+        ["status.liquidSource"] = "液體來源",
+        ["status.liquidUse"] = "液體用途",
+        ["status.detailOnly"] = "僅詳細資訊",
+        ["status.recipes"] = "配方",
+        ["status.recipeLinkFailed"] = "配方連動失敗",
+        ["status.jumpRecipe"] = "已跳轉",
+        ["status.jumpNoRecipe"] = "沒有可跳轉配方",
+        ["status.jumpFailed"] = "跳轉失敗",
+        ["status.pinRecipe"] = "已收藏配方",
+        ["status.unpinRecipe"] = "已取消收藏",
+        ["status.pinFailed"] = "收藏失敗",
+        ["status.cheatSpawned"] = "已發放 {0} 個 {1}",
+        ["status.cheatSpawnedNearby"] = "已生成在腳邊，請騰出空位後拾取",
+        ["status.cheatRequestSent"] = "已請求伺服器發放",
+        ["status.cheatHostRequired"] = "模組物品需由房主生成",
+        ["status.cheatIllegal"] = "不是合法物品",
+        ["status.cheatFailed"] = "發放失敗",
+        ["status.cheatEntitySpawned"] = "已在所選位置生成 {0}",
+        ["status.cheatSpawnRequestSent"] = "已請求伺服器生成",
+        ["status.cheatEntityFailed"] = "生成失敗",
+        ["status.cheatLiquidGiven"] = "已領取裝滿液體的臨時瓶（5 分鐘後消失）",
+        ["status.reviveDone"] = "已復活",
+        ["status.reviveRequestSent"] = "已請求伺服器復活",
+        ["status.reviveFailed"] = "復活失敗",
+        ["button.settings.short"] = "設",
+        ["button.settings"] = "設定",
+        ["button.settings.desc"] = "開啟 UEI 設定",
+        ["button.revive"] = "一鍵復活",
+        ["button.revive.desc"] = "完全治療並復活玩家角色",
+        ["button.closeDetail"] = "關閉",
+        ["button.closeDetail.desc"] = "關閉 UEI 詳細資訊面板",
+        ["button.jumpRecipe"] = "跳轉",
+        ["button.jumpRecipe.desc"] = "在原版製作面板中開啟這條配方",
+        ["button.pinRecipe"] = "收藏配方",
+        ["button.pinRecipe.desc"] = "透過原版製作面板收藏或取消收藏這條配方",
+        ["settings.title"] = "UEI 設定",
+        ["settings.language"] = "語言",
+        ["settings.language.auto"] = "自動",
+        ["settings.language.zh"] = "简体中文",
+        ["settings.language.zh-Hant"] = "繁體中文",
+        ["settings.language.en"] = "English",
+        ["settings.position"] = "位置",
+        ["settings.position.left"] = "左側",
+        ["settings.position.right"] = "右側",
+        ["settings.scale"] = "比例",
+        ["settings.detailRows"] = "每頁卡片行數",
+        ["settings.detailRows.value"] = "{0} 行",
+        ["settings.detailRows.desc"] = "點擊循環選擇 1–4 行，預設 2 行；適用於取得途徑、製作配方和用途。行數較多時，卡片內容會等比縮小以適應面板。",
+        ["settings.apply"] = "套用",
+        ["settings.cheat"] = "作弊",
+        ["settings.on"] = "開啟",
+        ["settings.off"] = "關閉",
+        ["settings.noCommandAccess"] = "無權限",
+        ["settings.about"] = "關於",
+        ["settings.aboutText"] = "UEI - Unknown Enough Items\n版本：{0}\nGUID：{1}\n作者：{2}",
+        ["recipe.visible"] = "可見",
+        ["recipe.locked"] = "鎖定",
+        ["recipe.made"] = "已製作",
+        ["recipe.new"] = "未製作",
+        ["recipe.int"] = "智力",
+        ["recipe.fallback"] = "配方",
+        ["ingredient.liquid"] = "液體",
+        ["ingredient.any"] = "任意",
+        ["ingredient.anyShort"] = "任意",
+        ["ingredient.liquidShort"] = "液",
+        ["ingredient.anyItemTitle"] = "任意物品：{0}",
+        ["ingredient.anyLiquidTitle"] = "任意液體：{0}",
+        ["ingredient.requirement"] = "需求",
+        ["ingredient.quality"] = "品質",
+        ["ingredient.minimumCondition"] = "最低耐久",
+        ["ingredient.matchingItems"] = "可用物品",
+        ["ingredient.matchingLiquids"] = "可用液體",
+        ["ingredient.noMatches"] = "沒有符合的項目",
+        ["ingredient.moreMatches"] = "...以及另外 {0} 項",
+        ["ingredient.needsMl"] = "需要 {0} mL",
+        ["tooltip.id"] = "ID",
+        ["tooltip.value"] = "價值",
+        ["tooltip.injectable"] = "可注射",
+        ["tooltip.healthUse"] = "醫療用途",
+        ["tooltip.weight"] = "重量",
+        ["selection.noResults"] = "無結果",
+        ["selection.entries"] = "{0} 項",
+    };
+
     public static string T(string key)
     {
-        Dictionary<string, string> table = IsChinese() ? Zh : En;
-        if (table.TryGetValue(key, out string? value))
-        {
-            return value;
-        }
-
-        return En.TryGetValue(key, out value) ? value : key;
+        return TryTableText(key, out string value) ? value : key;
     }
 
     public static string Format(string key, params object[] args)
@@ -519,18 +702,43 @@ internal static class UeiI18n
         return string.IsNullOrWhiteSpace(fallback) ? qualityId : fallback;
     }
 
+    public static string NormalizeLanguageMode(string mode)
+    {
+        return TryParseLanguage(mode, out UiLanguage language) ? LanguageCode(language) : "auto";
+    }
+
+    public static string ResolvedLanguageMode => LanguageCode(CurrentLanguage());
+
+    public static string NextLanguageMode(string mode)
+    {
+        return NormalizeLanguageMode(mode) switch
+        {
+            "auto" => "zh",
+            "zh" => "zh-Hant",
+            "zh-Hant" => "en",
+            _ => "auto",
+        };
+    }
+
     public static bool IsChinese()
     {
-        string mode = SafeString(() => UeiPlugin.LanguageMode.Value, "auto").Trim();
-        if (IsExplicitChinese(mode))
-        {
-            return true;
-        }
+        return CurrentLanguage() != UiLanguage.English;
+    }
 
-        if (IsExplicitEnglish(mode))
+    private static string LanguageCode(UiLanguage language)
+    {
+        return language switch
         {
-            return false;
-        }
+            UiLanguage.SimplifiedChinese => "zh",
+            UiLanguage.TraditionalChinese => "zh-Hant",
+            _ => "en",
+        };
+    }
+
+    private static UiLanguage CurrentLanguage()
+    {
+        string mode = SafeString(() => UeiPlugin.LanguageMode.Value, "auto");
+        if (TryParseLanguage(mode, out UiLanguage language)) return language;
 
         string locale = SafeString(() => Locale.currentLangName, string.Empty);
         if (string.IsNullOrWhiteSpace(locale))
@@ -538,57 +746,79 @@ internal static class UeiI18n
             locale = SafeString(() => PlayerPrefs.GetString("locale"), string.Empty);
         }
 
-        if (IsExplicitChinese(locale))
+        if (TryParseLanguage(locale, out language)) return language;
+
+        SystemLanguage systemLanguage = Application.systemLanguage;
+        if (systemLanguage == SystemLanguage.ChineseTraditional) return UiLanguage.TraditionalChinese;
+        return systemLanguage == SystemLanguage.Chinese || systemLanguage == SystemLanguage.ChineseSimplified
+            ? UiLanguage.SimplifiedChinese : UiLanguage.English;
+    }
+
+    private static bool TryParseLanguage(string value, out UiLanguage language)
+    {
+        language = UiLanguage.English;
+        if (string.IsNullOrWhiteSpace(value)) return false;
+
+        string normalized = value.Trim().Replace('_', '-').ToLowerInvariant();
+        // An explicit script takes precedence over the region (for example zh-Hans-TW).
+        if (HasLanguageCode(normalized, "zh-hant"))
         {
+            language = UiLanguage.TraditionalChinese;
+            return true;
+        }
+        if (HasLanguageCode(normalized, "zh-hans"))
+        {
+            language = UiLanguage.SimplifiedChinese;
+            return true;
+        }
+        if (normalized == "cht" || normalized == "tchinese" || normalized == "zh-cht"
+            || HasLanguageCode(normalized, "zh-tw") || HasLanguageCode(normalized, "zh-hk")
+            || HasLanguageCode(normalized, "zh-mo")
+            || (normalized.Contains("chinese") && normalized.Contains("traditional"))
+            || normalized.Contains("繁體") || normalized.Contains("繁体")
+            || normalized.Contains("正體") || normalized.Contains("正体"))
+        {
+            language = UiLanguage.TraditionalChinese;
+            return true;
+        }
+        if (normalized == "zh"
+            || normalized == "cn"
+            || normalized == "chs"
+            || normalized == "schinese"
+            || normalized == "zh-chs"
+            || HasLanguageCode(normalized, "zh-cn")
+            || HasLanguageCode(normalized, "zh-sg")
+            || HasLanguageCode(normalized, "zh-my")
+            || normalized == "chinese"
+            || (normalized.Contains("chinese") && normalized.Contains("simplified"))
+            || normalized.Contains("简体")
+            || normalized.Contains("簡體")
+            || normalized.Contains("中文"))
+        {
+            language = UiLanguage.SimplifiedChinese;
             return true;
         }
 
-        if (IsExplicitEnglish(locale))
-        {
-            return false;
-        }
-
-        SystemLanguage systemLanguage = Application.systemLanguage;
-        return systemLanguage == SystemLanguage.Chinese
-            || systemLanguage == SystemLanguage.ChineseSimplified
-            || systemLanguage == SystemLanguage.ChineseTraditional;
-    }
-
-    private static bool IsExplicitChinese(string value)
-    {
-        if (string.IsNullOrWhiteSpace(value))
-        {
-            return false;
-        }
-
-        string normalized = value.Trim().ToLowerInvariant();
-        return normalized == "zh"
-            || normalized == "cn"
-            || normalized == "chs"
-            || normalized == "zh-cn"
-            || normalized == "zh-hans"
-            || normalized == "chinese"
-            || normalized.Contains("简体")
-            || normalized.Contains("中文");
-    }
-
-    private static bool IsExplicitEnglish(string value)
-    {
-        if (string.IsNullOrWhiteSpace(value))
-        {
-            return false;
-        }
-
-        string normalized = value.Trim().ToLowerInvariant();
         return normalized == "en"
             || normalized == "eng"
             || normalized == "english"
             || normalized.StartsWith("en-");
     }
 
+    private static bool HasLanguageCode(string value, string code)
+    {
+        return value.StartsWith(code, StringComparison.Ordinal)
+            && (value.Length == code.Length || value[code.Length] == '-');
+    }
+
     private static bool TryTableText(string key, out string value)
     {
-        Dictionary<string, string> table = IsChinese() ? Zh : En;
+        Dictionary<string, string> table = CurrentLanguage() switch
+        {
+            UiLanguage.SimplifiedChinese => Zh,
+            UiLanguage.TraditionalChinese => ZhHant,
+            _ => En,
+        };
         if (table.TryGetValue(key, out string? found) || En.TryGetValue(key, out found))
         {
             value = found;

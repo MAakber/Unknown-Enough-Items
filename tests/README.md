@@ -17,6 +17,11 @@ never be called. No test packages or game binaries are bundled.
 
 Coverage:
 
+- Complete English, Simplified Chinese and Traditional Chinese UI key sets and
+  format arguments; explicit language aliases and the four-choice settings cycle;
+  game/saved/system language precedence; original game/mod text preservation;
+  cached category/search invalidation when switching scripts without changing
+  the game locale, and cache reuse for equivalent Traditional aliases.
 - The production catalog/models now run in regressions: entity/category/All/favorite
   identity, native resource paths, merchant variants, live localization, late
   discovery without recipe rebuilding, and item/entity recipe separation.

@@ -33,7 +33,7 @@ UEI (Unknown Enough Items) is inspired by Minecraft's JEI. When you open the gam
 - **Recipe chains**: click an ingredient or result to look it up. Hover a generic ingredient (such as "any rippable item") to see matching items or liquids; long lists show the first 18 and how many more there are.
 - **Game integration**: open the game's crafting panel at the recipe you are viewing, or pin that recipe.
 - **Native look**: hovering an entry shows the game's own tooltip style.
-- **Adjustable**: change the UI language (Chinese / English), panel position, scale and card rows per page in settings.
+- **Adjustable**: change the UI language (Simplified Chinese / Traditional Chinese / English), panel position, scale and card rows per page in settings.
 - **Optional cheats**: give yourself items or liquids, spawn entities, or revive. Off by default and subject to game and server permissions.
 
 > **About acquisition info:** UEI derives sources from current building drops, actual loot pools, trader rules and filled-container contents. This works with official English text and requires no translation patch or network connection. Labelled description text is kept as a supplement, with its special conditions intact.
@@ -134,7 +134,7 @@ BepInEx stores the settings in `BepInEx/config/casualtiesunknown.uei.cfg`. Langu
 
 | Setting | Default | Description |
 | --- | --- | --- |
-| `General/Language` | `auto` | UI language: `auto` (follows the game, falling back to the system language), `zh` or `en` |
+| `General/Language` | `auto` | UI language: `auto` (follows the game, falling back to the system language), `zh` (Simplified Chinese), `zh-Hant` (Traditional Chinese; also accepts `zh-TW` / `zh-HK`) or `en` |
 | `General/PanelPosition` | `left` | Panel position: `left` or `right` |
 | `General/PanelScale` | `1.0` | Panel scale; the in-game setting ranges from 85% to 130% |
 | `General/DetailRowsPerPage` | `2` | 1–4 card rows per page for acquisition, crafting and uses; contents scale uniformly to the available height |

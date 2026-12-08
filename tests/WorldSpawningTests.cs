@@ -103,6 +103,20 @@ internal static class WorldSpawningTests
         UeiCatalog.EnsureBuilt();
         check(Query("Entity", "商人").Any(x => x.Id == "trader1" && x.DisplayName == "商人 1")
             && UeiCatalog.CategoryLabel("Entity") == "实体", "Locale changes must refresh entity names, category labels and search text");
+        int simplifiedRevision = UeiCatalog.Revision;
+        UeiPlugin.LanguageMode.Value = "zh-Hant";
+        UeiCatalog.EnsureBuilt();
+        check(UeiCatalog.Revision > simplifiedRevision && Query("Entity", "實體").Any(x => x.Id == "trader1")
+            && UeiCatalog.CategoryLabel("Entity") == "實體", "Switching UI scripts must invalidate cached category/search text even when the game locale is unchanged");
+        check(Query("Entity", "商人").Any(x => x.Id == "trader1" && x.DisplayName == "商人 1"),
+            "Traditional UI must continue using native game names rather than converting them");
+        int traditionalRevision = UeiCatalog.Revision;
+        UeiCatalog.TryGetEntry(UeiEntryKind.Item, "trader1", out item);
+        List<UeiRecipeLink> traditionalRecipes = UeiCatalog.GetProducedBy(item!);
+        UeiPlugin.LanguageMode.Value = "zh_TW";
+        UeiCatalog.EnsureBuilt();
+        check(UeiCatalog.Revision == traditionalRevision && ReferenceEquals(traditionalRecipes, UeiCatalog.GetProducedBy(item!)),
+            "Equivalent Traditional aliases must reuse the catalog and recipe links");
         UeiPlugin.LanguageMode.Value = "en";
         Locale.currentLangName = "en";
     }

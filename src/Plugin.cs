@@ -50,7 +50,7 @@ public sealed partial class UeiPlugin : BaseUnityPlugin
             "Favorited UEI entries, persisted as item:<id>|liquid:<id>.");
         UeiFavorites.Load(FavoriteEntries.Value);
         LanguageMode = Config.Bind("General", "Language", "auto",
-            "UEI UI language: auto, en, zh.");
+            "UEI UI language: auto (game, then system), en (English), zh (Simplified Chinese), zh-Hant (Traditional Chinese; zh-TW/zh-HK also accepted).");
         PanelPosition = Config.Bind("General", "PanelPosition", "left",
             "UEI panel position: left or right.");
         PanelScale = Config.Bind("General", "PanelScale", 1.0f,
@@ -141,7 +141,7 @@ public sealed partial class UeiPlugin : BaseUnityPlugin
             return;
         }
 
-        LanguageMode.Value = mode;
+        LanguageMode.Value = UeiI18n.NormalizeLanguageMode(mode);
         ConfigFileRef?.Save();
     }
 

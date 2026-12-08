@@ -1,8 +1,8 @@
 # UEI — Unknown Enough Items @VERSION@
 
-Casualties: Unknown 的物品、液体与配方查询插件，界面支持简体中文和 English。
+Casualties: Unknown 的物品、液体与配方查询插件，界面支持简体中文、繁體中文和 English。
 
-An item, liquid and recipe browser for Casualties: Unknown, with a Chinese and English UI.
+An item, liquid and recipe browser for Casualties: Unknown, with Simplified Chinese, Traditional Chinese and English UI options.
 
 中文说明在前，English version follows below.
 
@@ -34,7 +34,7 @@ UEI 的灵感来自 Minecraft 的 JEI。打开原版物品栏时，它会在旁�
 2. 用搜索框和分类箭头查找条目，点击星标收藏。没有可用图标的条目显示黑紫棋盘格。
 3. 普通浏览时，左键物品或液体打开来源页，用上方按钮切换获取途径、制作配方和描述补充；右键打开用途页。实体左右键都显示原文描述，保留颜色、字号和图标，长内容可滚动。点击容器、材料或产物可以继续查。
 4. 翻页：点击箭头，或在面板上滚动滚轮、按 PageUp / PageDown。
-5. 点击搜索框旁的齿轮，可调整语言、位置、比例、每页卡片行数（1–4 行）和作弊开关。
+5. 点击搜索框旁的齿轮，可调整语言、位置、比例、每页卡片行数（1–4 行）和作弊开关。语言按自动、简体中文、繁體中文、English 循环切换；条目名称和描述仍跟随游戏翻译。
 
 开启作弊后，右键仍查看详情，左键改为：物品领取 1 个；液体领取装满该液体的临时瓶（默认 1000 mL，5 分钟后消失），背包放不下时瓶子留在脚边；实体进入定位，背包自动收起，移动鼠标选择落点，再次左键生成 1 个。右键或 Esc 取消定位，背包键取消并打开背包。
 
@@ -84,7 +84,7 @@ Inspired by Minecraft's JEI, UEI shows a lookup panel beside the game's inventor
 2. Find entries with the search box and category arrows; click the star on an entry to favorite it. Entries without a usable icon show a black/magenta checkerboard.
 3. During normal browsing, left-click an item or liquid for its Source page, then switch between Acquisition, Crafting recipes and Notes above the cards; right-click for its Uses page. Entities show their original description on either click, keeping colors, sizes and sprites, and long text scrolls. Click containers, ingredients or results to keep exploring.
 4. To change pages, click the arrows, or use the mouse wheel or PageUp / PageDown over the panel.
-5. Click the gear next to the search box to change the language, position, scale, cards per page (1–4 rows) and cheat setting.
+5. Click the gear next to the search box to change the language, position, scale, cards per page (1–4 rows) and cheat setting. Language cycles through Auto, 简体中文, 繁體中文 and English; entry names and descriptions still follow the game's translations.
 
 With cheats on, right-click still opens details, and left-click depends on the entry: an item gives you one; a liquid gives you a full temporary bottle (1000 mL by default, disappears after five minutes), left at your feet if your inventory is full; an entity starts placement, closing the inventory so you can choose a spot with the mouse, and a second left-click spawns one there. Right-click or Esc cancels placement; the inventory key cancels and opens the inventory.
 
