@@ -22,6 +22,11 @@ Coverage:
   game/saved/system language precedence; original game/mod text preservation;
   cached category/search invalidation when switching scripts without changing
   the game locale, and cache reuse for equivalent Traditional aliases.
+- Persistent manual panel visibility across native inventory close/reopen,
+  including startup restoration of both visible and hidden preferences. The
+  source-contract checks guard native-modal precedence, persisted config,
+  side-edge layout and captured pointer handling. Live Unity animation and
+  end-to-end input still require in-game acceptance testing.
 - The production catalog/models now run in regressions: entity/category/All/favorite
   identity, native resource paths, merchant variants, live localization, late
   discovery without recipe rebuilding, and item/entity recipe separation.

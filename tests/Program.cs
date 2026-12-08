@@ -21,6 +21,7 @@ internal static class Program
             LateLoadedMods();
             PermissionsAndRoutes();
             I18nTests.Run(Check);
+            PanelVisibilityTests.Run(Check);
             AcquisitionTests.Run(Check);
             NativeAcquisitionTests.Run(Check);
             AcquisitionSupplementTests.Run(Check);
@@ -181,6 +182,13 @@ internal static class Program
         Check(runtime.Contains("UeiRuntime.TickStandalone(\"GlobalDark.Update\")"), "GlobalDark no longer drives recovery");
         Check(runtime.Contains("UeiPlugin.EnsureRuntime(source)"), "Recovery does not recreate runtime");
         Check(runtime.IndexOf("bool shouldShow = ShouldShow(camera, out string hideReason);", StringComparison.Ordinal) < runtime.IndexOf("if (_lastShownFrame == Time.frameCount)", StringComparison.Ordinal), "Visibility must be reevaluated before deduplication");
+        int nativeVisibility = runtime.IndexOf("bool shouldShow = ShouldShow(camera, out string hideReason);", StringComparison.Ordinal);
+        int savedVisibility = runtime.IndexOf("if (!UeiPanelVisibility.ShouldShow(inventoryOpen: true))", StringComparison.Ordinal);
+        int catalogVisibility = runtime.IndexOf("if (!UeiCatalog.EnsureBuilt())", StringComparison.Ordinal);
+        Check(nativeVisibility >= 0 && nativeVisibility < savedVisibility && savedVisibility < catalogVisibility,
+            "Saved panel visibility must follow native inventory/modal gates and precede catalog work");
+        Check(runtime.Contains("_panel?.ShowVisibilityToggle(camera);") && runtime.Contains("UeiPlugin.SetPanelVisible(visible);"),
+            "A manually hidden UEI must retain its persistent edge toggle");
         Check(runtime.IndexOf("UeiNativeAcquisition.Tick();", StringComparison.Ordinal) < runtime.IndexOf("bool shouldShow = ShouldShow(camera, out string hideReason);", StringComparison.Ordinal), "Native discovery must continue while inventory is closed");
         string native = File.ReadAllText(Path.Combine(sourceRoot, "UeiNativeAcquisition.cs"));
         Check(!native.Contains("Resources.LoadAll") && !native.Contains("Instantiate("), "Native acquisition must not bulk-load or instantiate gameplay objects");
@@ -196,7 +204,18 @@ internal static class Program
         Check(!interop.Contains(".GetTypes("), "Optional mod discovery enumerates all types");
         Check(!interop.Contains("\"CUCoreLib.Registries.LocaleRegistry\""), "Mutating locale registry is bound");
         Check(!interop.Contains("\"CUCoreLib.Helpers.LocaleLoader\""), "Internal locale loader is bound");
+        string pluginConfig = File.ReadAllText(Path.Combine(sourceRoot, "Plugin.cs"));
+        Check(pluginConfig.Contains("Config.Bind(\"General\", \"PanelVisible\", true")
+            && pluginConfig.Contains("UeiPanelVisibility.Initialize(PanelVisible.Value)")
+            && pluginConfig.Contains("PanelVisible.Value = visible"),
+            "Manual panel visibility must restore from and persist to the existing plugin config");
         string panel = File.ReadAllText(Path.Combine(sourceRoot, "UeiPanel.cs"));
+        Check(panel.Contains("BuildVisibilityToggle(")
+            && panel.Contains("AddButton(parent, \"PanelVisibilityToggle\"")
+            && panel.Contains("AddPixelBorder(go.transform, PixelBorderColor")
+            && panel.Contains("_visibilityToggleRect.anchoredPosition")
+            && panel.Contains("RectTransformUtility.RectangleContainsScreenPoint(_visibilityToggleRect"),
+            "The side arrow must follow panel layout and participate in pointer gesture capture");
         int acquisitionRefresh = panel.IndexOf("if (_acquisitionRevision != UeiCatalog.AcquisitionRevision)", StringComparison.Ordinal);
         string acquisitionBlock = panel[acquisitionRefresh..panel.IndexOf("if (_favoritesRevision", acquisitionRefresh, StringComparison.Ordinal)];
         Check(acquisitionBlock.Contains("_detailDirty = true;") && !acquisitionBlock.Contains("_dirty = true;"), "New acquisition text must refresh details without rebuilding the grid");

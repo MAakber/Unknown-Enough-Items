@@ -4,6 +4,7 @@
 
 ### 新增与改进
 
+- 新增面板侧边箭头按钮，可手动收起或展开 UEI；按钮样式沿用现有分页按键，显示状态会保存，按 Tab 重开物品栏时沿用上次选择。
 - 界面新增繁體中文，可在设置中选择，自动模式也能识别繁体游戏或系统语言。物品和实体的名称、描述继续跟随游戏翻译。
 - 现在可以查询物品和液体的已知来源，包括箱子掉落、商人出售和容器中的液体。来源用图标卡片展示，相同来源的重复卡片会合并，特殊条件放在「描述补充」中。
 - 新增「实体」分类，可以搜索、收藏商人、生物和场景物件，并查看说明。
@@ -17,6 +18,7 @@
 
 ### Changes
 
+- Added a side arrow button matching the existing page controls to hide or show UEI. The saved choice is restored whenever you reopen the inventory with Tab.
 - Added a Traditional Chinese UI option and automatic detection for Traditional Chinese game/system languages. Item and entity names and descriptions continue to use the game's translations.
 - Look up known item and liquid sources, including crate drops, traders and filled containers. Sources appear as icon cards. Identical source cards are grouped together, and special conditions appear in Notes.
 - Browse, search and favorite merchants, creatures and world objects in the new Entities category, and read their descriptions.

@@ -28,6 +28,7 @@ public sealed partial class UeiPlugin : BaseUnityPlugin
     internal static ConfigEntry<string> FavoriteEntries = null!;
     internal static ConfigEntry<string> LanguageMode = null!;
     internal static ConfigEntry<string> PanelPosition = null!;
+    internal static ConfigEntry<bool> PanelVisible = null!;
     internal static ConfigEntry<float> PanelScale = null!;
     internal static ConfigEntry<int> DetailRowsPerPage = null!;
     internal static ConfigEntry<bool> CheatEnabled = null!;
@@ -53,6 +54,9 @@ public sealed partial class UeiPlugin : BaseUnityPlugin
             "UEI UI language: auto (game, then system), en (English), zh (Simplified Chinese), zh-Hant (Traditional Chinese; zh-TW/zh-HK also accepted).");
         PanelPosition = Config.Bind("General", "PanelPosition", "left",
             "UEI panel position: left or right.");
+        PanelVisible = Config.Bind("General", "PanelVisible", true,
+            "When enabled, show the UEI panel whenever the game inventory is open. The side arrow remembers this choice.");
+        UeiPanelVisibility.Initialize(PanelVisible.Value);
         PanelScale = Config.Bind("General", "PanelScale", 1.0f,
             "UEI panel scale multiplier. The in-panel setting cycles 0.85 - 1.30.");
         DetailRowsPerPage = Config.Bind("General", "DetailRowsPerPage", 2,
@@ -153,6 +157,18 @@ public sealed partial class UeiPlugin : BaseUnityPlugin
         }
 
         PanelPosition.Value = position;
+        ConfigFileRef?.Save();
+    }
+
+    internal static void SetPanelVisible(bool visible)
+    {
+        if (PanelVisible == null || UeiPanelVisibility.Enabled == visible)
+        {
+            return;
+        }
+
+        PanelVisible.Value = visible;
+        UeiPanelVisibility.SetEnabled(visible);
         ConfigFileRef?.Save();
     }
 

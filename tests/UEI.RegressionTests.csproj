@@ -18,6 +18,7 @@
     <Compile Include="../src/UeiWorldSpawning.cs" Link="Production/UeiWorldSpawning.cs" />
     <Compile Include="../src/UeiCheatPolicy.cs" Link="Production/UeiCheatPolicy.cs" />
     <Compile Include="../src/UeiI18n.cs" Link="Production/UeiI18n.cs" />
+    <Compile Include="../src/UeiPanelVisibility.cs" Link="Production/UeiPanelVisibility.cs" />
     <Compile Include="../src/UeiAcquisition.cs" Link="Production/UeiAcquisition.cs" />
     <Compile Include="../src/UeiAcquisitionIndex.cs" Link="Production/UeiAcquisitionIndex.cs" />
     <Compile Include="../src/UeiAcquisitionSupplement.cs" Link="Production/UeiAcquisitionSupplement.cs" />

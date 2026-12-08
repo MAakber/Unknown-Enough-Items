@@ -33,7 +33,7 @@ UEI (Unknown Enough Items) is inspired by Minecraft's JEI. When you open the gam
 - **Recipe chains**: click an ingredient or result to look it up. Hover a generic ingredient (such as "any rippable item") to see matching items or liquids; long lists show the first 18 and how many more there are.
 - **Game integration**: open the game's crafting panel at the recipe you are viewing, or pin that recipe.
 - **Native look**: hovering an entry shows the game's own tooltip style.
-- **Adjustable**: change the UI language (Simplified Chinese / Traditional Chinese / English), panel position, scale and card rows per page in settings.
+- **Adjustable**: change the UI language (Simplified Chinese / Traditional Chinese / English), panel position, scale and card rows per page in settings; use the matching side arrow button to hide or show UEI and remember the choice each time the inventory opens.
 - **Optional cheats**: give yourself items or liquids, spawn entities, or revive. Off by default and subject to game and server permissions.
 
 > **About acquisition info:** UEI derives sources from current building drops, actual loot pools, trader rules and filled-container contents. This works with official English text and requires no translation patch or network connection. Labelled description text is kept as a supplement, with its special conditions intact.
@@ -98,7 +98,9 @@ The table shows what clicks do during normal browsing, with cheats off. With che
 
 ### Settings
 
-Click the gear next to the search box to change the language, panel position, scale, cards per page and cheat setting. The cards-per-page button cycles through 1–4 rows, shared by acquisition, crafting and uses; denser pages scale card contents down to fit the panel. Your row choice is saved automatically.
+Click the gear next to the search box to change the language, panel position, scale, cards per page and cheat setting. The cards-per-page button cycles through 1–4 rows, shared by acquisition, crafting and uses; denser pages scale card contents down to fit the panel. Settings are saved automatically.
+
+Click the arrow at the panel edge to hide or show UEI. It uses the same dark fill, pale pixel border and arrow style as the page controls. When the panel is hidden, the arrow stays available beside the inventory. UEI saves this choice and restores it each time you open the inventory with Tab.
 
 ### Cheat mode
 
@@ -136,6 +138,7 @@ BepInEx stores the settings in `BepInEx/config/casualtiesunknown.uei.cfg`. Langu
 | --- | --- | --- |
 | `General/Language` | `auto` | UI language: `auto` (follows the game, falling back to the system language), `zh` (Simplified Chinese), `zh-Hant` (Traditional Chinese; also accepts `zh-TW` / `zh-HK`) or `en` |
 | `General/PanelPosition` | `left` | Panel position: `left` or `right` |
+| `General/PanelVisible` | `true` | Show UEI while the inventory is open; the side arrow saves your choice |
 | `General/PanelScale` | `1.0` | Panel scale; the in-game setting ranges from 85% to 130% |
 | `General/DetailRowsPerPage` | `2` | 1–4 card rows per page for acquisition, crafting and uses; contents scale uniformly to the available height |
 | `Favorites/FavoriteEntries` | empty | Favorite entries as `item:<id>`, `liquid:<id>` or `entity:<resource path>`, separated by `\|` |

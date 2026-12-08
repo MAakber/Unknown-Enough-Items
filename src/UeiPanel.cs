@@ -58,6 +58,8 @@ internal sealed class UeiPanel
     private const float SearchVerticalPadding = 2f;
     private const float SettingsButtonWidth = 22f;
     private const float ReviveButtonWidth = 22f;
+    private const float VisibilityButtonWidth = 34f;
+    private const float VisibilityButtonHeight = 36f;
     private const float DetailPanelWidth = 310f;
     private const float DetailGap = 12f;
     private const float DetailHeaderHeight = 22f;
@@ -95,6 +97,9 @@ internal sealed class UeiPanel
     private readonly int _uiLayer;
     private readonly TMP_FontAsset? _font;
     private readonly GameObject _root;
+    private Button _visibilityToggleButton = null!;
+    private RectTransform _visibilityToggleRect = null!;
+    private TextMeshProUGUI _visibilityToggleText = null!;
     private readonly RectTransform _panelRect;
     private readonly CanvasGroup _panelCanvasGroup;
     private readonly RectTransform _detailRect;
@@ -152,6 +157,9 @@ internal sealed class UeiPanel
     private bool _detailDirty = true;
     private bool _loadingShown;
     private bool _settingsOpen;
+    private bool _showVisibilityToggle;
+    private bool _lastVisibilityToggleState;
+    private string _lastVisibilityToggleLanguage = string.Empty;
     private bool _wantsVisible;
     private float _animationProgress;
     private bool _animationDirty = true;
@@ -285,6 +293,12 @@ internal sealed class UeiPanel
         settingsContentGroup.childForceExpandHeight = false;
         _settingsPanel.SetActive(false);
 
+        _visibilityToggleButton = BuildVisibilityToggle(
+            _root.transform, out _visibilityToggleRect, out _visibilityToggleText);
+        _visibilityToggleButton.onClick.AddListener(UeiRuntime.TogglePanelVisibility);
+        BindLocalizedTooltip(_visibilityToggleButton.gameObject, "button.hidePanel", "button.hidePanel.desc");
+        _visibilityToggleButton.gameObject.SetActive(false);
+
         Hide();
     }
 
@@ -320,12 +334,21 @@ internal sealed class UeiPanel
                 _lastPointerCheckFrame = frame;
                 _lastPointerOverPanel = false;
 
-                if (!IsAlive || !_root.activeInHierarchy || _animationProgress <= 0.02f)
+                if (!IsAlive || !_root.activeInHierarchy)
                 {
                     return false;
                 }
 
                 Camera? uiCamera = GetUiCamera();
+                if (_showVisibilityToggle
+                    && RectTransformUtility.RectangleContainsScreenPoint(_visibilityToggleRect, Input.mousePosition, uiCamera))
+                {
+                    _lastPointerOverPanel = true;
+                    return true;
+                }
+
+                if (_animationProgress <= 0.02f) return false;
+
                 _lastPointerOverPanel = RectTransformUtility.RectangleContainsScreenPoint(_panelRect, Input.mousePosition, uiCamera)
                     || (_detailPanel.activeInHierarchy && RectTransformUtility.RectangleContainsScreenPoint(_detailRect, Input.mousePosition, uiCamera))
                     || (_settingsPanel.activeInHierarchy && RectTransformUtility.RectangleContainsScreenPoint(_settingsRect, Input.mousePosition, uiCamera))
@@ -409,9 +432,35 @@ internal sealed class UeiPanel
         TickAnimation();
     }
 
+    public void ShowVisibilityToggle(PlayerCamera camera)
+    {
+        if (!IsAlive) return;
+        _showVisibilityToggle = true;
+        if (!_root.activeSelf)
+        {
+            _root.SetActive(true);
+            _animationDirty = true;
+        }
+        BringToFront();
+        _wantsVisible = false;
+        if (!_visibilityToggleButton.gameObject.activeSelf)
+            _visibilityToggleButton.gameObject.SetActive(true);
+        UpdateVisibilityToggle();
+        UpdatePanelSize(camera);
+        TickAnimation();
+    }
+
+    internal void RefreshVisibilityToggle()
+    {
+        UpdateVisibilityToggle();
+        _lastPointerCheckFrame = -1;
+    }
+
     public void Hide()
     {
         _wantsVisible = false;
+        _showVisibilityToggle = false;
+        if (_visibilityToggleButton != null) _visibilityToggleButton.gameObject.SetActive(false);
         ClearNativeTooltip();
         if (!IsAlive) return;
 
@@ -542,6 +591,7 @@ internal sealed class UeiPanel
 
     private void BeginShow()
     {
+        _showVisibilityToggle = true;
         if (_lastLanguageMode != UeiI18n.ResolvedLanguageMode)
         {
             UpdateStaticLanguageText();
@@ -550,6 +600,9 @@ internal sealed class UeiPanel
             _dirty = _detailDirty = true;
             _loadingShown = false;
         }
+        if (!_visibilityToggleButton.gameObject.activeSelf)
+            _visibilityToggleButton.gameObject.SetActive(true);
+        UpdateVisibilityToggle();
         _wantsVisible = true;
         if (!_root.activeSelf)
         {
@@ -586,7 +639,7 @@ internal sealed class UeiPanel
         }
         ApplyAnimation();
 
-        if (!_wantsVisible && _animationProgress <= 0f && _root.activeSelf)
+        if (!_wantsVisible && !_showVisibilityToggle && _animationProgress <= 0f && _root.activeSelf)
         {
             _root.SetActive(false);
             _lastPointerCheckFrame = -1;
@@ -776,6 +829,19 @@ internal sealed class UeiPanel
         closeLayout.minWidth = DetailActionButtonSize;
         close.onClick.AddListener(CloseSettings);
         BindLocalizedTooltip(close.gameObject, "button.closeDetail", "button.closeDetail.desc");
+    }
+
+    private Button BuildVisibilityToggle(Transform parent,
+        out RectTransform rect, out TextMeshProUGUI arrow)
+    {
+        Button button = AddButton(parent, "PanelVisibilityToggle", "<", PageTextSize,
+            VisibilityButtonHeight, VisibilityButtonWidth);
+        rect = button.GetComponent<RectTransform>();
+        button.GetComponent<LayoutElement>().ignoreLayout = true;
+        arrow = button.GetComponentInChildren<TextMeshProUGUI>();
+        arrow.enableWordWrapping = false;
+        arrow.overflowMode = TextOverflowModes.Overflow;
+        return button;
     }
 
     private RectTransform BuildGrid(Transform parent, out GridLayoutGroup grid)
@@ -1613,6 +1679,24 @@ internal sealed class UeiPanel
         {
             placeholder.text = UeiI18n.T("search.placeholder");
         }
+
+        UpdateVisibilityToggle();
+    }
+
+    private void UpdateVisibilityToggle()
+    {
+        if (_visibilityToggleButton == null || _visibilityToggleText == null) return;
+        bool panelVisible = UeiPanelVisibility.Enabled;
+        string language = UeiI18n.ResolvedLanguageMode;
+        if (_lastVisibilityToggleState == panelVisible
+            && string.Equals(_lastVisibilityToggleLanguage, language, StringComparison.Ordinal)) return;
+
+        _lastVisibilityToggleState = panelVisible;
+        _lastVisibilityToggleLanguage = language;
+        _visibilityToggleText.text = panelVisible ? "<" : ">";
+        BindTooltip(_visibilityToggleButton.gameObject,
+            UeiI18n.T(panelVisible ? "button.hidePanel" : "button.showPanel"),
+            UeiI18n.T(panelVisible ? "button.hidePanel.desc" : "button.showPanel.desc"));
     }
 
     private static string CurrentPositionLabel()
@@ -3567,6 +3651,14 @@ internal sealed class UeiPanel
         float detailHeight = Mathf.Min(height, screenHeight * 0.95f / panelScale);
         _detailRect.sizeDelta = new Vector2(DetailPanelWidth, detailHeight);
         _settingsRect.sizeDelta = new Vector2(DetailPanelWidth, Math.Min(320f, height));
+
+        bool right = IsRightPosition();
+        Vector2 sideAnchor = new(right ? 1f : 0f, 0.5f);
+        _visibilityToggleRect.anchorMin = _visibilityToggleRect.anchorMax = sideAnchor;
+        _visibilityToggleRect.pivot = new Vector2(right ? 1f : 0f, 0.5f);
+        _visibilityToggleRect.anchoredPosition = new Vector2(0f,
+            (_panelRect.sizeDelta.y * 0.5f - HeaderHeight - PanelSpacing - CategoryBarHeight * 0.5f) * panelScale);
+        _visibilityToggleRect.localScale = Vector3.one * panelScale;
     }
 
     private Vector2 DetailShownPosition()
@@ -3892,7 +3984,8 @@ internal sealed class UeiPanel
 
     private bool IsPointerInsidePanelScreenBounds(Camera? uiCamera)
     {
-        return IsPointerInsideScreenBounds(_panelRect, uiCamera)
+        return (_showVisibilityToggle && IsPointerInsideScreenBounds(_visibilityToggleRect, uiCamera))
+            || IsPointerInsideScreenBounds(_panelRect, uiCamera)
             || (_detailPanel.activeInHierarchy && IsPointerInsideScreenBounds(_detailRect, uiCamera))
             || (_settingsPanel.activeInHierarchy && IsPointerInsideScreenBounds(_settingsRect, uiCamera));
     }

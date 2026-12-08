@@ -18,7 +18,7 @@ UEI 的灵感来自 Minecraft 的 JEI。打开原版物品栏时，它会在旁�
 - 获取途径和制作配方使用图标卡片，默认每页 2 行，可在设置中改为 1–4 行；液体显示来源、容器和液体的关系，特殊描述条件保留在「描述补充」。
 - 点击配方里的材料或产物继续查询；悬停泛材料可查看符合条件的候选，数量较多时只显示一部分。
 - 一键打开原版制作面板中的对应配方，或直接收藏这条配方。
-- 可调整界面语言、面板位置、大小和每页卡片行数。
+- 可调整界面语言、面板位置、大小和每页卡片行数，也可用面板侧边同款箭头按钮手动收起或展开 UEI。
 - 实体分类收录商人、生物和场景物件，也可在「全部」中搜索和收藏；点击可查看原文描述。
 - 可选作弊功能：领取物品和液体、生成实体、一键复活。默认关闭，受游戏和服务器权限限制。
 
@@ -34,7 +34,7 @@ UEI 的灵感来自 Minecraft 的 JEI。打开原版物品栏时，它会在旁�
 2. 用搜索框和分类箭头查找条目，点击星标收藏。没有可用图标的条目显示黑紫棋盘格。
 3. 普通浏览时，左键物品或液体打开来源页，用上方按钮切换获取途径、制作配方和描述补充；右键打开用途页。实体左右键都显示原文描述，保留颜色、字号和图标，长内容可滚动。点击容器、材料或产物可以继续查。
 4. 翻页：点击箭头，或在面板上滚动滚轮、按 PageUp / PageDown。
-5. 点击搜索框旁的齿轮，可调整语言、位置、比例、每页卡片行数（1–4 行）和作弊开关。语言按自动、简体中文、繁體中文、English 循环切换；条目名称和描述仍跟随游戏翻译。
+5. 点击搜索框旁的齿轮，可调整语言、位置、比例、每页卡片行数（1–4 行）和作弊开关。语言按自动、简体中文、繁體中文、English 循环切换；条目名称和描述仍跟随游戏翻译。点击面板侧边的箭头按钮可收起或展开 UEI；按钮沿用分页按钮样式，状态自动保存，按 Tab 重开物品栏时沿用上次选择。
 
 开启作弊后，右键仍查看详情，左键改为：物品领取 1 个；液体领取装满该液体的临时瓶（默认 1000 mL，5 分钟后消失），背包放不下时瓶子留在脚边；实体进入定位，背包自动收起，移动鼠标选择落点，再次左键生成 1 个。右键或 Esc 取消定位，背包键取消并打开背包。
 
@@ -69,7 +69,7 @@ Inspired by Minecraft's JEI, UEI shows a lookup panel beside the game's inventor
 - Acquisition and crafting use icon cards, two rows per page by default and 1–4 rows in settings. Liquid cards show their source, container and liquid; special description conditions remain under Notes.
 - Click an ingredient or result to look it up; hover a generic ingredient to see matching candidates (long lists show only some of them).
 - Open the game's crafting panel at the current recipe, or pin that recipe.
-- Change the UI language, panel position, scale and cards per page.
+- Change the UI language, panel position, scale and cards per page, or hide and show UEI with the matching side arrow button.
 - Optional cheats: give yourself items or liquids, spawn entities, or revive. Off by default and subject to game and server permissions.
 
 ### Install
@@ -84,7 +84,7 @@ Inspired by Minecraft's JEI, UEI shows a lookup panel beside the game's inventor
 2. Find entries with the search box and category arrows; click the star on an entry to favorite it. Entries without a usable icon show a black/magenta checkerboard.
 3. During normal browsing, left-click an item or liquid for its Source page, then switch between Acquisition, Crafting recipes and Notes above the cards; right-click for its Uses page. Entities show their original description on either click, keeping colors, sizes and sprites, and long text scrolls. Click containers, ingredients or results to keep exploring.
 4. To change pages, click the arrows, or use the mouse wheel or PageUp / PageDown over the panel.
-5. Click the gear next to the search box to change the language, position, scale, cards per page (1–4 rows) and cheat setting. Language cycles through Auto, 简体中文, 繁體中文 and English; entry names and descriptions still follow the game's translations.
+5. Click the gear next to the search box to change the language, position, scale, cards per page (1–4 rows) and cheat setting. Language cycles through Auto, 简体中文, 繁體中文 and English; entry names and descriptions still follow the game's translations. Click the panel-edge arrow button to hide or show UEI; it matches the page controls and the choice is saved and restored when you reopen the inventory with Tab.
 
 With cheats on, right-click still opens details, and left-click depends on the entry: an item gives you one; a liquid gives you a full temporary bottle (1000 mL by default, disappears after five minutes), left at your feet if your inventory is full; an entity starts placement, closing the inventory so you can choose a spot with the mouse, and a second left-click spawns one there. Right-click or Esc cancels placement; the inventory key cancels and opens the inventory.
 

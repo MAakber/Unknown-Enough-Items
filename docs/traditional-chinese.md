@@ -46,7 +46,8 @@ Build using the repository's pinned full-game reference bundle and the existing
 `scripts/ci.py build` command, writing output under `artifacts/`. Keep development
 builds separate from an active game installation until runtime testing.
 
-Validation on 2026-12-08:
+Validation on 2026-12-08 (first local development build; before the following
+manual panel visibility update):
 
 - Production-linked regressions: 2,570 assertions passed (baseline: 1,676).
 - Packaging/automation suite: 23 tests passed.

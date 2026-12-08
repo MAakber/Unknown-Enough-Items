@@ -29,6 +29,18 @@ internal sealed class UeiRuntime : MonoBehaviour
 
     internal static bool IsEntityPlacementActive => _active?._placement.IsActive ?? false;
 
+    internal static void TogglePanelVisibility()
+    {
+        bool visible = !UeiPanelVisibility.Enabled;
+        UeiPlugin.SetPanelVisible(visible);
+        if (_active != null)
+        {
+            _active._lastShownFrame = -1;
+            _active._panel?.RefreshVisibilityToggle();
+        }
+        if (!visible) UeiPanel.ClearNativeTooltip();
+    }
+
     internal static bool BeginEntityPlacement(UeiEntry entry)
     {
         if (_active == null) UeiPlugin.EnsureRuntime("entity placement");
@@ -298,6 +310,14 @@ internal sealed class UeiRuntime : MonoBehaviour
             LogHideReason(hideReason);
             _lastShownFrame = -1;
             _panel?.Hide();
+            return;
+        }
+
+        if (!UeiPanelVisibility.ShouldShow(inventoryOpen: true))
+        {
+            if (_lastShownFrame == Time.frameCount) return;
+            _lastShownFrame = Time.frameCount;
+            _panel?.ShowVisibilityToggle(camera);
             return;
         }
 
