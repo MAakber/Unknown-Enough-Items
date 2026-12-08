@@ -216,6 +216,11 @@ internal static class Program
             && panel.Contains("_visibilityToggleRect.anchoredPosition")
             && panel.Contains("RectTransformUtility.RectangleContainsScreenPoint(_visibilityToggleRect"),
             "The side arrow must follow panel layout and participate in pointer gesture capture");
+        int visibilityToggleStart = panel.IndexOf("private Button BuildVisibilityToggle(", StringComparison.Ordinal);
+        string visibilityToggle = panel[visibilityToggleStart..panel.IndexOf("private RectTransform BuildGrid", visibilityToggleStart, StringComparison.Ordinal)];
+        Check(visibilityToggle.Contains("rect.sizeDelta = new Vector2(VisibilityButtonWidth, VisibilityButtonHeight);")
+            && visibilityToggle.Contains("ignoreLayout = true"),
+            "The independently positioned side button must keep its explicit compact size");
         int acquisitionRefresh = panel.IndexOf("if (_acquisitionRevision != UeiCatalog.AcquisitionRevision)", StringComparison.Ordinal);
         string acquisitionBlock = panel[acquisitionRefresh..panel.IndexOf("if (_favoritesRevision", acquisitionRefresh, StringComparison.Ordinal)];
         Check(acquisitionBlock.Contains("_detailDirty = true;") && !acquisitionBlock.Contains("_dirty = true;"), "New acquisition text must refresh details without rebuilding the grid");

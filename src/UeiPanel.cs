@@ -837,6 +837,7 @@ internal sealed class UeiPanel
         Button button = AddButton(parent, "PanelVisibilityToggle", "<", PageTextSize,
             VisibilityButtonHeight, VisibilityButtonWidth);
         rect = button.GetComponent<RectTransform>();
+        rect.sizeDelta = new Vector2(VisibilityButtonWidth, VisibilityButtonHeight);
         button.GetComponent<LayoutElement>().ignoreLayout = true;
         arrow = button.GetComponentInChildren<TextMeshProUGUI>();
         arrow.enableWordWrapping = false;

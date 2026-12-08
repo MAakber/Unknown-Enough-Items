@@ -41,21 +41,32 @@ animation, UI raycasts or live game input.
 
 ## Validation and acceptance
 
-Validation on 2026-12-08:
+Validation on 2026-12-08 (after correcting the button size):
 
-- Production-linked regressions: 2,602 assertions passed.
+- Production-linked regressions: 2,603 assertions passed.
 - Packaging/automation suite: 23 tests passed.
 - Full plugin build: zero warnings/errors using the pinned full-game references.
 - `tests/Verify-ApiContracts.ps1`: passed against the pinned full-game
   assembly and installed CUCoreLib/Together assemblies.
 - Verified development package:
   `artifacts/panel-visibility-2026-12-08/package/UEI-1.2.10.zip`.
-- Development DLL SHA-256: `4EA4F719D3B72FB217C7111083E3226C39A52192F61E47BD70D6B2440F170591`.
-- Automatic approval review rejected replacing the UEI DLL in Gale's `UEI-Test`
-  profile, with the response `blocked by policy`. The installation operation
-  stopped; the existing profile DLL remains unchanged at SHA-256
-  `E49D7201EA190827E81C742B7F6E651362AB8D1267A19775BAA928FC7DDA8F09`. No game
-  process was running, and no save files were modified or copied.
+- Current development DLL SHA-256:
+  `960599E7FAB2D842E10191609B4E02CA6C4132A62AC7548BE7630D0961FDBBA7`.
+- Earlier direct package DLL SHA-256:
+  `4EA4F719D3B72FB217C7111083E3226C39A52192F61E47BD70D6B2440F170591`.
+  It had no explicit compact size for its ignored-layout RectTransform and
+  caused the oversized black rectangle in the screenshot.
+- The initial `.NET File.Replace` install commands were rejected with
+  `blocked by policy`. After the user requested ordinary `Copy-Item`, the direct
+  copy attempt reached its safety check and stopped because the game was
+  running. The test profile currently contains the earlier DLL above; the
+  corrected compact-size build has not been copied into the game yet. No save
+  files were modified or copied.
+
+The screenshot review found that the ignored-layout button had retained Unity's
+default RectTransform size. The button now explicitly sets its width and height
+to its intended compact 34-by-36 layout units; a source guard covers this
+requirement. Re-run all validation after this follow-up correction.
 
 In game, check the following in the `UEI-Test` profile:
 
@@ -75,6 +86,10 @@ In game, check the following in the `UEI-Test` profile:
 6. Open crafting, trading and medical overlays and begin/cancel entity
    placement. Confirm the complete UEI control stays hidden and the saved manual
    preference is retained when the normal inventory returns.
+
+Close the game before copying the corrected `UEI.dll` from the development
+package to the UEI-Test plugin folder. Verify its SHA-256 against the latest
+development build, then launch the game again.
 
 The package and offline checks do not establish actual Unity layout, arrow
 direction/shape, input isolation, overlay transitions or persistence across an
