@@ -58,8 +58,8 @@ internal sealed class UeiPanel
     private const float SearchVerticalPadding = 2f;
     private const float SettingsButtonWidth = 22f;
     private const float ReviveButtonWidth = 22f;
-    private const float VisibilityButtonWidth = 34f;
-    private const float VisibilityButtonHeight = 36f;
+    private const float VisibilityButtonWidth = 24f;
+    private const float VisibilityButtonHeight = 26f;
     private const float DetailPanelWidth = 310f;
     private const float DetailGap = 12f;
     private const float DetailHeaderHeight = 22f;
@@ -77,6 +77,8 @@ internal sealed class UeiPanel
     private const float AcquisitionScrollbarWidth = 6f;
     private const float EnterAnimationSeconds = 0.16f;
     private const float ExitAnimationSeconds = 0.12f;
+    private const float VisibilityToggleAnimationSeconds = 0.12f;
+    private const float VisibilityToggleHiddenOffset = 10f;
     private const float WheelPageThreshold = 0.1f;
     private const float PointerBoundsPadding = 8f;
     private const float PanelEdgeInset = 18f;
@@ -100,6 +102,7 @@ internal sealed class UeiPanel
     private Button _visibilityToggleButton = null!;
     private RectTransform _visibilityToggleRect = null!;
     private TextMeshProUGUI _visibilityToggleText = null!;
+    private CanvasGroup _visibilityToggleCanvasGroup = null!;
     private readonly RectTransform _panelRect;
     private readonly CanvasGroup _panelCanvasGroup;
     private readonly RectTransform _detailRect;
@@ -162,9 +165,12 @@ internal sealed class UeiPanel
     private string _lastVisibilityToggleLanguage = string.Empty;
     private bool _wantsVisible;
     private float _animationProgress;
+    private float _visibilityToggleAnimationProgress;
     private bool _animationDirty = true;
     private float _lastAppliedAnimationProgress = -1f;
+    private float _lastAppliedVisibilityToggleAnimationProgress = -1f;
     private bool _lastAppliedWantsVisible;
+    private bool _lastAppliedShowVisibilityToggle;
     private bool _lastAppliedSettingsOpen;
     private int _lastAnimationFrame = -1;
     private int _lastPagingInputFrame = -1;
@@ -295,6 +301,10 @@ internal sealed class UeiPanel
 
         _visibilityToggleButton = BuildVisibilityToggle(
             _root.transform, out _visibilityToggleRect, out _visibilityToggleText);
+        _visibilityToggleCanvasGroup = _visibilityToggleButton.gameObject.AddComponent<CanvasGroup>();
+        _visibilityToggleCanvasGroup.alpha = 0f;
+        _visibilityToggleCanvasGroup.interactable = false;
+        _visibilityToggleCanvasGroup.blocksRaycasts = false;
         _visibilityToggleButton.onClick.AddListener(UeiRuntime.TogglePanelVisibility);
         BindLocalizedTooltip(_visibilityToggleButton.gameObject, "button.hidePanel", "button.hidePanel.desc");
         _visibilityToggleButton.gameObject.SetActive(false);
@@ -460,13 +470,14 @@ internal sealed class UeiPanel
     {
         _wantsVisible = false;
         _showVisibilityToggle = false;
-        if (_visibilityToggleButton != null) _visibilityToggleButton.gameObject.SetActive(false);
         ClearNativeTooltip();
         if (!IsAlive) return;
 
         if (!_root.activeSelf)
         {
             _animationProgress = 0f;
+            _visibilityToggleAnimationProgress = 0f;
+            _visibilityToggleButton.gameObject.SetActive(false);
             ApplyAnimation();
             return;
         }
@@ -636,11 +647,27 @@ internal sealed class UeiPanel
                 float step = duration <= 0.001f ? 1f : deltaTime / duration;
                 _animationProgress = Mathf.Clamp01(_animationProgress + direction * step);
             }
+
+            float toggleTarget = _showVisibilityToggle ? 1f : 0f;
+            if (_visibilityToggleAnimationProgress != toggleTarget)
+            {
+                float direction = _showVisibilityToggle ? 1f : -1f;
+                float deltaTime = Mathf.Min(Time.unscaledDeltaTime, 0.033f);
+                float step = VisibilityToggleAnimationSeconds <= 0.001f
+                    ? 1f
+                    : deltaTime / VisibilityToggleAnimationSeconds;
+                _visibilityToggleAnimationProgress = Mathf.Clamp01(
+                    _visibilityToggleAnimationProgress + direction * step);
+            }
         }
         ApplyAnimation();
 
-        if (!_wantsVisible && !_showVisibilityToggle && _animationProgress <= 0f && _root.activeSelf)
+        if (!_wantsVisible && !_showVisibilityToggle
+            && _animationProgress <= 0f
+            && _visibilityToggleAnimationProgress <= 0f
+            && _root.activeSelf)
         {
+            _visibilityToggleButton.gameObject.SetActive(false);
             _root.SetActive(false);
             _lastPointerCheckFrame = -1;
         }
@@ -650,7 +677,9 @@ internal sealed class UeiPanel
     {
         if (!_animationDirty
             && _lastAppliedAnimationProgress == _animationProgress
+            && _lastAppliedVisibilityToggleAnimationProgress == _visibilityToggleAnimationProgress
             && _lastAppliedWantsVisible == _wantsVisible
+            && _lastAppliedShowVisibilityToggle == _showVisibilityToggle
             && _lastAppliedSettingsOpen == _settingsOpen) return;
 
         float eased = EaseOutCubic(_animationProgress);
@@ -666,9 +695,21 @@ internal sealed class UeiPanel
         _settingsCanvasGroup.interactable = _wantsVisible && _settingsOpen && _animationProgress > 0.98f;
         _settingsCanvasGroup.blocksRaycasts = _settingsOpen && _animationProgress > 0.02f;
         _settingsRect.anchoredPosition = DetailShownPosition() + PanelHiddenOffset() * (1f - eased);
+        float toggleEased = EaseOutCubic(_visibilityToggleAnimationProgress);
+        float toggleOffset = (_visibilityToggleRect.pivot.x == 1f ? 1f : -1f)
+            * VisibilityToggleHiddenOffset * (1f - toggleEased);
+        _visibilityToggleCanvasGroup.alpha = toggleEased;
+        _visibilityToggleCanvasGroup.interactable = _showVisibilityToggle
+            && _visibilityToggleAnimationProgress > 0.98f;
+        _visibilityToggleCanvasGroup.blocksRaycasts = _showVisibilityToggle
+            && _visibilityToggleAnimationProgress > 0.02f;
+        _visibilityToggleRect.anchoredPosition = new Vector2(
+            toggleOffset, _visibilityToggleRect.anchoredPosition.y);
         _animationDirty = false;
         _lastAppliedAnimationProgress = _animationProgress;
+        _lastAppliedVisibilityToggleAnimationProgress = _visibilityToggleAnimationProgress;
         _lastAppliedWantsVisible = _wantsVisible;
+        _lastAppliedShowVisibilityToggle = _showVisibilityToggle;
         _lastAppliedSettingsOpen = _settingsOpen;
         _lastPointerCheckFrame = -1;
     }

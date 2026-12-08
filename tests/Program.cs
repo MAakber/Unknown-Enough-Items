@@ -219,7 +219,11 @@ internal static class Program
         int visibilityToggleStart = panel.IndexOf("private Button BuildVisibilityToggle(", StringComparison.Ordinal);
         string visibilityToggle = panel[visibilityToggleStart..panel.IndexOf("private RectTransform BuildGrid", visibilityToggleStart, StringComparison.Ordinal)];
         Check(visibilityToggle.Contains("rect.sizeDelta = new Vector2(VisibilityButtonWidth, VisibilityButtonHeight);")
-            && visibilityToggle.Contains("ignoreLayout = true"),
+            && visibilityToggle.Contains("ignoreLayout = true")
+            && panel.Contains("private const float VisibilityButtonWidth = 24f;")
+            && panel.Contains("private const float VisibilityButtonHeight = 26f;")
+            && panel.Contains("VisibilityToggleAnimationSeconds")
+            && panel.Contains("_visibilityToggleCanvasGroup.alpha = toggleEased"),
             "The independently positioned side button must keep its explicit compact size");
         int acquisitionRefresh = panel.IndexOf("if (_acquisitionRevision != UeiCatalog.AcquisitionRevision)", StringComparison.Ordinal);
         string acquisitionBlock = panel[acquisitionRefresh..panel.IndexOf("if (_favoritesRevision", acquisitionRefresh, StringComparison.Ordinal)];
